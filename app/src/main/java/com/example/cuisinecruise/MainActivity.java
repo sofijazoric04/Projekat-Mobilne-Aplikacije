@@ -10,6 +10,33 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
+
+    private static final String DEMO_SIGNED_IN = "demo_signed_in";
+
+    void setDemoSignedIn(boolean signedIn) {
+        getPreferences(MODE_PRIVATE)
+                .edit()
+                .putBoolean(DEMO_SIGNED_IN, signedIn)
+                .apply();
+
+        showScreenForSession();
+    }
+
+    private void showScreenForSession() {
+        boolean signedIn = getPreferences(MODE_PRIVATE)
+                .getBoolean(DEMO_SIGNED_IN, false);
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(
+                        R.id.main,
+                        signedIn ? HomeFragment.class : LoginFragment.class,
+                        null
+                )
+                .commit();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -20,5 +47,10 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        if (savedInstanceState == null) {
+            showScreenForSession();
+        }
     }
+
 }
